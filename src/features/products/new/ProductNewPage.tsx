@@ -5,12 +5,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { lazy, Suspense, useId, useMemo } from "react";
 import { useForm, useFormState } from "react-hook-form";
 import { toast } from "sonner";
+import { useCreateProduct } from "../api/useProducts";
 import { ProductDetailBackLink } from "../detail/components/ProductDetailBackLink";
 import {
   type ProductFormValues,
   productFormDefaults,
   productFormSchema,
 } from "../lib/product.schema";
+import { toProductPatch } from "../lib/product-form-mapper";
 import { ProductNewHeader } from "./components/ProductNewHeader";
 import { ProductNewSidebar } from "./components/ProductNewSidebar";
 import { ProductNewTabs } from "./components/ProductNewTabs";
@@ -50,6 +52,7 @@ interface ProductNewPageProps {
 export function ProductNewPage({ tab }: ProductNewPageProps) {
   const navigate = useNavigate();
   const formId = useId();
+  const createProduct = useCreateProduct();
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
@@ -68,11 +71,13 @@ export function ProductNewPage({ tab }: ProductNewPageProps) {
   const errorCounts = useMemo(() => countErrorsByTab(errors), [errors]);
 
   function onSubmit(values: ProductFormValues) {
-    if (import.meta.env.DEV) {
-      console.log("[product new] submit (API integration pending):", values);
-    }
-    toast.info("Form captured — API create wiring comes next.");
-    void navigate({ to: "/products" });
+    createProduct.mutate(toProductPatch(values) as Parameters<typeof createProduct.mutate>[0], {
+      onSuccess: (product) => {
+        toast.success("Course created.");
+        void navigate({ to: "/products/$productId", params: { productId: product.id } });
+      },
+      onError: () => toast.error("Failed to create course. Please try again."),
+    });
   }
 
   function handleCancel() {
@@ -103,7 +108,9 @@ export function ProductNewPage({ tab }: ProductNewPageProps) {
           <Button type="button" variant="outline" onClick={handleCancel}>
             Cancel
           </Button>
-          <Button type="submit">Create course</Button>
+          <Button type="submit" disabled={createProduct.isPending}>
+            {createProduct.isPending ? "Creating…" : "Create course"}
+          </Button>
         </div>
       </form>
     </Form>

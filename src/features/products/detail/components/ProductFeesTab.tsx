@@ -3,6 +3,7 @@ import { DollarSignIcon, ExternalLinkIcon, InfoIcon } from "lucide-react";
 import { toArray } from "../../lib/product-format";
 import type { FeeEntry, Product } from "../../types/product.types";
 import { DetailCard } from "./DetailCard";
+import { FieldHistoryPopover } from "./FieldHistoryPopover";
 import { StructuredText } from "./StructuredText";
 
 interface ProductFeesTabProps {
@@ -20,6 +21,17 @@ interface ProductFeesTabProps {
  * future totals / sorting) — we don't use it here because ranges like
  * "9,250–12,000" collapse to their lower bound and misrepresent the fee.
  */
+function formatFeesHistory(value: unknown): string {
+  if (!Array.isArray(value) || value.length === 0) {
+    return "No fees";
+  }
+  const first = value[0] as Record<string, unknown>;
+  const amount = String(first?.amount ?? first?.value ?? "—");
+  return value.length === 1
+    ? amount
+    : `${amount} + ${value.length - 1} more entr${value.length === 2 ? "y" : "ies"}`;
+}
+
 export function ProductFeesTab({ product }: ProductFeesTabProps) {
   const fees = toArray<FeeEntry>(product.fees_and_funding?.fees);
   const fundingUrl = safeExternalUrl(product.fees_and_funding?.funding_options_url);
@@ -32,6 +44,14 @@ export function ProductFeesTab({ product }: ProductFeesTabProps) {
           title="Tuition & fees"
           icon={DollarSignIcon}
           subtitle={`${fees.length} ${fees.length === 1 ? "entry" : "entries"}`}
+          action={
+            <FieldHistoryPopover
+              productId={product.id}
+              fieldPath="fees_and_funding.fees"
+              label="Tuition & fees"
+              formatValue={formatFeesHistory}
+            />
+          }
           flush
         >
           <table className="w-full border-collapse text-[0.8125rem]">

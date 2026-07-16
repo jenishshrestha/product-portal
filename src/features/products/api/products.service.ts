@@ -80,6 +80,26 @@ export async function updateProduct(
   return envelope.data;
 }
 
+export interface FieldHistoryEntry {
+  value: unknown;
+  changedAt: string;
+  source: "manual" | "scrape" | "import";
+  changedBy: string | null;
+  note: string | null;
+}
+
+export type ProductFieldHistory = Record<string, FieldHistoryEntry[]>;
+
+export async function getProductFieldHistory(id: string): Promise<ProductFieldHistory> {
+  const envelope = await unwrap(
+    apiFetch<EnvelopeSingle<ProductFieldHistory>>(
+      { key: "products.fieldHistory", path: "/api/v1/products/{id}/field-history" },
+      { pathParams: { id } },
+    ),
+  );
+  return envelope.data;
+}
+
 /**
  * DELETE /api/v1/products/:id — admin-only, soft-delete (sets deletedAt on
  * the doc so it's excluded from listings). Returns 204 No Content, so we

@@ -21,6 +21,7 @@ import {
   deleteProduct,
   getFilterOptions,
   getProduct,
+  getProductFieldHistory,
   getProducts,
   updateProduct,
 } from "./products.service";
@@ -50,6 +51,15 @@ export function useSuspenseProduct(id: string) {
   return useSuspenseQuery({
     queryKey: productsKeys.detail(id),
     queryFn: () => getProduct(id),
+  });
+}
+
+export function useProductFieldHistory(productId: string, enabled = true) {
+  return useQuery({
+    queryKey: productsKeys.fieldHistory(productId),
+    queryFn: () => getProductFieldHistory(productId),
+    enabled: enabled && productId.length > 0,
+    staleTime: 30_000,
   });
 }
 

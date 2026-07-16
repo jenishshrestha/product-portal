@@ -12,11 +12,13 @@ import { Form } from "@shared/components/ui/Form";
 import { useEffect, useId, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { useCreateProduct, useUpdateProduct } from "../api/useProducts";
 import {
   type ProductFormValues,
   productFormDefaults,
   productFormSchema,
 } from "../lib/product.schema";
+import { toProductPatch } from "../lib/product-form-mapper";
 import type { Product } from "../types/product.types";
 import { ProductFormBody } from "./ProductForm";
 
@@ -108,6 +110,10 @@ export function ProductFormModal({ open, onOpenChange, initialData }: ProductFor
   const isEdit = Boolean(initialData);
   const formId = useId();
 
+  const updateProduct = useUpdateProduct();
+  const createProduct = useCreateProduct();
+  const isPending = updateProduct.isPending || createProduct.isPending;
+
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues: productFormDefaults(),
@@ -129,15 +135,27 @@ export function ProductFormModal({ open, onOpenChange, initialData }: ProductFor
   }, [open, initialData, form]);
 
   function onSubmit(values: ProductFormValues) {
-    if (import.meta.env.DEV) {
-      console.log("[product form] submit (API integration pending):", values);
+    const patch = toProductPatch(values, initialData);
+    if (isEdit && initialData) {
+      updateProduct.mutate(
+        { id: initialData.id, body: patch },
+        {
+          onSuccess: () => {
+            toast.success("Product updated.");
+            onOpenChange(false);
+          },
+          onError: () => toast.error("Failed to update product. Please try again."),
+        },
+      );
+    } else {
+      createProduct.mutate(patch as Parameters<typeof createProduct.mutate>[0], {
+        onSuccess: () => {
+          toast.success("Product created.");
+          onOpenChange(false);
+        },
+        onError: () => toast.error("Failed to create product. Please try again."),
+      });
     }
-    toast.info(
-      isEdit
-        ? "Form captured — API update wiring comes next."
-        : "Form captured — API create wiring comes next.",
-    );
-    onOpenChange(false);
   }
 
   return (
@@ -167,8 +185,8 @@ export function ProductFormModal({ open, onOpenChange, initialData }: ProductFor
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" form={formId}>
-            {isEdit ? "Save Product" : "Add Product"}
+          <Button type="submit" form={formId} disabled={isPending}>
+            {isPending ? "Saving…" : isEdit ? "Save Product" : "Add Product"}
           </Button>
         </DialogFooter>
       </DialogContent>
