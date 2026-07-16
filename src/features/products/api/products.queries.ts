@@ -23,4 +23,5 @@ export const productsKeys = {
    * refresh. See `useUpdateProduct` / bulk mutation handlers.
    */
   counts: () => [...productsKeys.all, "counts"] as const,
+  fieldHistory: (id: string) => [...productsKeys.detail(id), "field-history"] as const,
 };

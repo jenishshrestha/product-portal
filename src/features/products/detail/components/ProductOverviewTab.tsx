@@ -8,6 +8,7 @@ import type {
   Product,
 } from "../../types/product.types";
 import { DetailCard } from "./DetailCard";
+import { FieldHistoryPopover } from "./FieldHistoryPopover";
 
 interface ProductOverviewTabProps {
   product: Product;
@@ -42,7 +43,11 @@ export function ProductOverviewTab({ product }: ProductOverviewTabProps) {
     <div className="space-y-4">
       <DetailCard title="Course overview" icon={BookIcon}>
         {overview ? (
-          <p className="text-[0.9375rem] leading-[1.6] text-foreground text-pretty">{overview}</p>
+          <div
+            className="prose prose-sm max-w-none text-foreground [&_p]:mb-2 [&_p:last-child]:mb-0"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: scraped content from own DB, not user input
+            dangerouslySetInnerHTML={{ __html: overview }}
+          />
         ) : (
           <p className="text-sm italic text-muted-foreground">No overview on file.</p>
         )}
@@ -131,6 +136,22 @@ export function ProductOverviewTab({ product }: ProductOverviewTabProps) {
           title="Campus locations"
           icon={MapPinIcon}
           subtitle={`${locations.length} ${locations.length === 1 ? "location" : "locations"}`}
+          action={
+            <FieldHistoryPopover
+              productId={product.id}
+              fieldPath="institution_details.institution_locations"
+              label="Campus locations"
+              formatValue={(value) => {
+                if (!Array.isArray(value) || value.length === 0) {
+                  return "No locations";
+                }
+                const locs = value as InstitutionLocation[];
+                const first = locs[0];
+                const name = first?.city ?? first?.state_name ?? first?.country ?? "—";
+                return value.length === 1 ? name : `${name} + ${value.length - 1} more`;
+              }}
+            />
+          }
         >
           <div className="flex flex-col gap-2.5">
             {locations.map((loc, i) => (

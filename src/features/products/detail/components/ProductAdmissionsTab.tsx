@@ -25,6 +25,7 @@ import type {
   StandardizedTestRequirement,
 } from "../../types/product.types";
 import { DetailCard } from "./DetailCard";
+import { FieldHistoryPopover } from "./FieldHistoryPopover";
 import { StructuredText } from "./StructuredText";
 
 interface ProductAdmissionsTabProps {
@@ -157,6 +158,22 @@ export function ProductAdmissionsTab({ product }: ProductAdmissionsTabProps) {
           title="Upcoming intakes"
           icon={CalendarIcon}
           subtitle={`${intakes.length} scheduled`}
+          action={
+            <FieldHistoryPopover
+              productId={product.id}
+              fieldPath="admissions_requirements.intakes"
+              label="Upcoming intakes"
+              formatValue={(value) => {
+                if (!Array.isArray(value) || value.length === 0) {
+                  return "No intakes";
+                }
+                const first = value[0] as Record<string, unknown>;
+                const raw = String(first?.course_start_date ?? "");
+                const date = formatPartialDate(raw) ?? (raw || "—");
+                return value.length === 1 ? date : `${date} + ${value.length - 1} more`;
+              }}
+            />
+          }
         >
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
             {intakes.map((intake, i) => {
@@ -235,7 +252,9 @@ export function ProductAdmissionsTab({ product }: ProductAdmissionsTabProps) {
 // ---- Academic requirements ----
 
 function hasRequirementText(text: string | null | undefined): boolean {
-  if (!text) return false;
+  if (!text) {
+    return false;
+  }
   const normalized = text.trim().toLowerCase().replace(/\.$/, "").trim();
   return normalized !== "not specified" && normalized !== "requirements not specified";
 }

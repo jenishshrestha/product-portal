@@ -97,7 +97,10 @@
       }
     },
     {
-      "includes": ["src/features/products/detail/components/**"],
+      "includes": [
+        "src/features/products/detail/components/**",
+        "src/features/changes/components/**"
+      ],
       "linter": {
         "rules": {
           "suspicious": {

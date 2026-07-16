@@ -32,6 +32,7 @@ import {
   BoxesIcon,
   ChevronRightIcon,
   ChevronUpIcon,
+  GitCompareArrowsIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   PackageIcon,
@@ -74,6 +75,12 @@ const NAV_ITEMS: readonly NavItem[] = [
       { to: "/products/new", label: "Add New" },
       { to: "/admin/products/import", label: "Bulk Import", adminOnly: true },
     ],
+  },
+  {
+    to: "/admin/changes",
+    label: "Scraped Changes",
+    icon: GitCompareArrowsIcon,
+    adminOnly: true,
   },
   { to: "/admin/users", label: "Users", icon: UsersIcon, adminOnly: true },
 ];
