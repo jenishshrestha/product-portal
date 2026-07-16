@@ -3,6 +3,7 @@ import { ClockIcon, GraduationCapIcon, MonitorIcon } from "lucide-react";
 import { type ComponentType, memo } from "react";
 import { StatusBadge } from "../../components/StatusBadge";
 import {
+  ingestedAtLabel,
   primaryDeliveryModes,
   primaryDuration,
   primaryDurationMode,
@@ -46,6 +47,7 @@ export const ProductStatusBar = memo(function ProductStatusBar({ product }: Prod
   const durationMode = primaryDurationMode(product);
   const delivery = primaryDeliveryModes(product);
   const updated = updatedAgo(product);
+  const ingestedDate = ingestedAtLabel(product);
 
   const durationLabel =
     duration === "—" ? undefined : durationMode ? `${duration} · ${durationMode}` : duration;
@@ -60,10 +62,16 @@ export const ProductStatusBar = memo(function ProductStatusBar({ product }: Prod
       )}
       {durationLabel && <SolidPill icon={ClockIcon}>{durationLabel}</SolidPill>}
       {delivery && <SolidPill icon={MonitorIcon}>{delivery}</SolidPill>}
-      <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <span>Updated</span>
-        <span className="font-mono">{updated}</span>
-      </span>
+      {ingestedDate ? (
+        <span className="ml-auto text-xs text-muted-foreground">
+          Course information last updated on {ingestedDate}
+        </span>
+      ) : (
+        <span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span>Updated</span>
+          <span className="font-mono">{updated}</span>
+        </span>
+      )}
     </div>
   );
 });

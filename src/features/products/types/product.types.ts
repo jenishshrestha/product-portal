@@ -235,6 +235,7 @@ export interface Product {
   admissions_requirements?: AdmissionsRequirements;
   fees_and_funding?: FeesAndFunding;
   extraction_sources?: ExtractionSources;
+  _meta?: { ingested_at?: string | { $date?: string } | null };
 }
 
 /**

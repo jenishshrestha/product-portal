@@ -367,3 +367,25 @@ export function updatedAgo(product: Product): string {
   const years = Math.floor(days / 365);
   return `${years}y ago`;
 }
+
+const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/**
+ * Formats `_meta.ingested_at` as "D Month YYYY" in the viewer's local
+ * timezone. Handles both a plain ISO string and the Extended JSON shape
+ * { $date: "..." } that Compass exports produce. Returns null if the field
+ * is missing, null, or unparseable.
+ */
+export function ingestedAtLabel(product: Product): string | null {
+  const field = product._meta?.ingested_at;
+  if (!field) return null;
+  const raw = typeof field === "string" ? field : field.$date;
+  if (!raw) return null;
+  const ms = Date.parse(raw);
+  if (Number.isNaN(ms)) return null;
+  return DATE_FORMAT.format(new Date(ms));
+}
